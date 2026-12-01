@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mina ja minu keha</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef8ff;color:#172033;margin:0;padding:18px}main{max-width:760px;margin:auto}.card{background:white;border-radius:22px;padding:20px;box-shadow:0 3px 14px #0002}.top{text-align:center}.q{font-size:28px;font-weight:700;text-align:center;margin:16px 0}.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.choice{font-size:68px;min-height:130px;border:3px solid #cde7f7;border-radius:20px;background:#f8fcff;cursor:pointer}.choice:hover{background:#e7f6ff}.choice:focus{outline:4px solid #f59e0b}.feedback{min-height:38px;text-align:center;font-size:22px;font-weight:bold;margin-top:14px}.meta{text-align:center;margin-top:8px}.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}.controls button{padding:10px 15px;border:0;border-radius:12px;background:#087fb9;color:white;font-weight:bold;cursor:pointer}.controls button.secondary{background:#556274}.tip{margin-top:14px;text-align:center;font-size:14px}.level{font-weight:bold} @media(max-width:480px){.choice{font-size:54px;min-height:105px}.q{font-size:23px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div style="font-size:48px">🙂</div><h1>Mina ja minu keha</h1><p>Õpetaja loeb küsimuse ette. Laps vajutab õigele pildile.</p></div>
+<div class="controls"><button id="easy">1. tase: 2 pilti</button><button id="hard" class="secondary">2. tase: 4 pilti</button><button id="restart" class="secondary">Alusta uuesti</button></div>
+<div class="card">
+<div class="meta"><span class="level" id="level">1. tase</span> · <span id="count">1 / 10</span> · ⭐ <span id="score">0</span></div>
+<div id="q" class="q">Kus on nina?</div>
+<div id="opts" class="opts"></div>
+<div id="fb" class="feedback" aria-live="polite"></div>
+</div>
+<p class="tip"><b>Õpetajale:</b> ära näita vastust ette. Oota küsimuse järel 5–8 sekundit. Vale vastuse korral lase lapsel uuesti proovida.</p>
+<script>
+const items=[['👃','nina'],['👄','suu'],['👀','silmad'],['✋','käsi'],['🦶','jalg'],['🙂','pea']];
+const tasks=[['Kus on nina?','nina'],['Kus on suu?','suu'],['Kus on silmad?','silmad'],['Kus on käsi?','käsi'],['Kus on jalg?','jalg'],['Näita nina.','nina'],['Näita kaks silma.','silmad'],['Näita kätt.','käsi'],['Näita pead.','pea'],['Näita jalga.','jalg']];
+let n=0,score=0,optionCount=2,locked=false;
+const q=document.getElementById('q'),opts=document.getElementById('opts'),fb=document.getElementById('fb'),count=document.getElementById('count'),scoreEl=document.getElementById('score'),level=document.getElementById('level');
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(){locked=false;fb.textContent='';q.textContent=tasks[n][0];count.textContent=(n+1)+' / '+tasks.length;opts.innerHTML='';const answer=tasks[n][1],correct=items.find(x=>x[1]===answer),wrong=shuffle(items.filter(x=>x[1]!==answer)).slice(0,optionCount-1);shuffle([correct,...wrong]).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=x[0];b.setAttribute('aria-label',x[1]);b.addEventListener('click',()=>answerIt(b,x[1]));opts.appendChild(b)})}
+function answerIt(btn,a){if(locked)return;if(a===tasks[n][1]){locked=true;score++;scoreEl.textContent=score;btn.style.background='#bbf7d0';fb.textContent='Tubli! Õige! 🎉';setTimeout(()=>{n++;if(n<tasks.length)draw();else finish()},700)}else{btn.style.background='#fecaca';fb.textContent='Proovi veel 🙂';setTimeout(()=>btn.style.background='#f8fcff',500)}}
+function finish(){q.textContent='Mäng on läbi!';opts.innerHTML='';fb.innerHTML='🏆 Tubli töö! Õigeid vastuseid esimesel õnnestumisel ei hinnata, eesmärk on õppida. Tähti kogunes: '+score+' / '+tasks.length;count.textContent=tasks.length+' / '+tasks.length}
+function restart(){n=0;score=0;scoreEl.textContent='0';draw()}
+document.getElementById('easy').addEventListener('click',()=>{optionCount=2;level.textContent='1. tase';restart()});
+document.getElementById('hard').addEventListener('click',()=>{optionCount=4;level.textContent='2. tase';restart()});
+document.getElementById('restart').addEventListener('click',restart);draw();
+</script>
+</main></body></html>
